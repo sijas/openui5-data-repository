@@ -1,0 +1,19 @@
+{
+  "name": "openui5-data-respository",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "A JSONModel-based data repository abstraction for RESTful UI5 apps",
+  "devDependencies": {
+    "@openui5/ts-types": "^1.142.0",
+    "@ui5/cli": "^4.0.32",
+    "@ui5/ts-interface-generator": "^0.10.4",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
+  }
+}

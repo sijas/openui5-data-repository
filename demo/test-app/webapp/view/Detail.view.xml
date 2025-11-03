@@ -1,0 +1,12 @@
+<mvc:View controllerName="in.sijas.testapp.controller.Detail"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m">
+    <Page id="page2" title="{i18n>title}">
+        <VBox>
+            <Text text="{id}"/>
+            <Text text="{name}"/>
+            <Text text="{email}"/>
+            <Text text="{gender}"/>
+        </VBox>
+    </Page>
+</mvc:View>
