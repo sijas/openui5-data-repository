@@ -1,10 +1,15 @@
 
 
-sap.ui.define(["sap/ui/model/json/JSONModel", "sap/base/Log", "./DataRepositoryHeader"], function (JSONModel, Log, DataRepositoryHeader) {
+sap.ui.define(["sap/ui/model/json/JSONModel", "sap/base/Log", "./DataRepositoryHeader", "sap/m/MessageBox"], function (JSONModel, Log, DataRepositoryHeader, MessageBox) {
     'use strict';
 
     const logger = Log.getLogger("openui5.lib.data.DataRepository");
-    let authorizationHeader;
+    let _authorizationHeader, _aPendingRequests = {
+        POST: [],
+        GET: [],
+        PUT: [],
+        DELETE: []
+    };
 
     const DataRepository = JSONModel.extend("openui5.lib.data.DataRepository", {
         metadata: {
@@ -18,7 +23,8 @@ sap.ui.define(["sap/ui/model/json/JSONModel", "sap/base/Log", "./DataRepositoryH
             ],
         },
         constructor: function (sSettings) {
-            this._sServiceUrl = sSettings?.serviceUrl;
+            // remove the last / from serviceUrl if exists
+            this._sServiceUrl = sSettings?.serviceUrl?.replace(/\/$/, "");
             logger.info("Data Repository instance created");
             JSONModel.apply(this);
             this._loadedPaths = new Set(); // Track which paths were auto-loaded
@@ -26,7 +32,7 @@ sap.ui.define(["sap/ui/model/json/JSONModel", "sap/base/Log", "./DataRepositoryH
         bindList: function (sPath, oContext) {
             if (!this._loadedPaths.has(sPath)) {
                 this._loadedPaths.add(sPath);
-                this.read(sPath).catch((err) => Log.error("Auto-read failed", err));
+                this.read(sPath).catch((err) => { Log.error("Auto-read failed", err) });
             }
             return JSONModel.prototype.bindList.apply(this, arguments);
         },
@@ -36,22 +42,36 @@ sap.ui.define(["sap/ui/model/json/JSONModel", "sap/base/Log", "./DataRepositoryH
             //     this.read(sPath).catch((err) => Log.error("Auto-read failed", err));
             // }
             return JSONModel.prototype.bindProperty.apply(this, arguments);
-        },
-        bindElement: function (sPath, mParameters) {
-            const sResolvedPath = this.resolve(sPath) || sPath;
-
-            if (!this._loadedPaths.has(sResolvedPath)) {
-                this._loadedPaths.add(sResolvedPath);
-
-                this.read(sResolvedPath)
-                    .then(() => Log.info(`Auto-read successful for ${sResolvedPath}`))
-                    .catch((err) => Log.error(`Auto-read failed for ${sResolvedPath}`, err));
-            }
-
-            // Continue with the normal JSONModel binding behavior
-            return JSONModel.prototype.bindElement.apply(this, arguments);
         }
     });
+
+    DataRepository.prototype.createBindingContext = function (sPath, oContext, mParameters, fnCallBack) {
+        // optional parameter handling
+        if (typeof oContext == "function") {
+            fnCallBack = oContext;
+            oContext = null;
+        }
+        if (typeof mParameters == "function") {
+            fnCallBack = mParameters;
+            mParameters = null;
+        }
+        // resolve path and create context
+        var sContextPath = this.resolve(sPath, oContext),
+            oNewContext = (sContextPath == undefined) ? undefined : this.getContext(sContextPath ? sContextPath : "/");
+        if (!oNewContext) {
+            oNewContext = null;
+        }
+        if (fnCallBack) {
+            fnCallBack(oNewContext);
+        }
+        if (this.getProperty(sPath) === undefined) {
+            this.read(sPath).catch((err) => { 
+                MessageBox.error("Failed to load data for path: " + sPath);
+                Log.error("Auto-read failed", err);
+            });
+        }
+        return oNewContext;
+    };
 
     DataRepository.prototype.create = function (sPath, mParameters) {
         return this._sendRequest('POST', sPath, mParameters);
@@ -70,20 +90,36 @@ sap.ui.define(["sap/ui/model/json/JSONModel", "sap/base/Log", "./DataRepositoryH
     }
 
     DataRepository.prototype._sendRequest = function (sMethod, sPath, mParameters = {}) {
+        const aPendingRequests = _aPendingRequests[sMethod] || [];
+        if (aPendingRequests.includes(sPath)) {
+            return Promise.resolve();
+        } else {
+            _aPendingRequests[sMethod].push(sPath);
+        }
+        // add content type header for POST and PUT if does not exist
+        if ((sMethod === 'POST' || sMethod === 'PUT') && (!mParameters.headers || !mParameters.headers['content-type'])) {
+            mParameters.headers = mParameters.headers || {};
+            mParameters.headers['content-type'] = 'application/json;';
+        }
         const mHeaders = this._mergeHeaders(mParameters.headers);
         const sUrl = this._sServiceUrl + sPath;
 
         return fetch(sUrl, {
             method: sMethod,
             headers: mHeaders,
-            body: mParameters.body ? JSON.stringify(mParameters.body) : undefined,
+            body: mParameters.payload ? JSON.stringify(mParameters.payload) : undefined,
         })
             .then(async (oResponse) => {
                 const oData = await oResponse.json().catch(() => ({}));
-
+                // Remove from pending requests
+                const index = _aPendingRequests[sMethod].indexOf(sPath);
+                if (index > -1) {
+                    _aPendingRequests[sMethod].splice(index, 1);
+                }
                 if (!oResponse.ok) {
                     logger.error(`Failed to ${sMethod} ${sUrl}: ${oResponse.statusText}`);
-                    throw new Error(oData.message || `Failed to ${sMethod} ${sUrl}: ${oResponse.statusText}`);
+                    // the response is object and it needs to be stringified
+                    throw new Error(JSON.stringify(oData) || `Failed to ${sMethod} ${sUrl}: ${oResponse.statusText}`);
                 }
 
                 // ✅ Update model with the real data
@@ -109,7 +145,7 @@ sap.ui.define(["sap/ui/model/json/JSONModel", "sap/base/Log", "./DataRepositoryH
     DataRepository.prototype._mergeHeaders = function (mCustomHeaders) {
         const mHeaders = {};
         if (this._getAuthorizationHeader() && this._getAuthorizationHeader().getValue()) {
-            mHeaders[this._getAuthorizationHeader().getKey()] = this.getAuthorizationHeader().getValue();
+            mHeaders[this._getAuthorizationHeader().getKey()] = this._getAuthorizationHeader().getValue();
         }
         if (mCustomHeaders) {
             Object.keys(mCustomHeaders).forEach((sKey) => {
@@ -121,18 +157,23 @@ sap.ui.define(["sap/ui/model/json/JSONModel", "sap/base/Log", "./DataRepositoryH
 
     DataRepository.prototype.setAuthorizationHeader = function (oHeader) {
         if (oHeader instanceof DataRepositoryHeader) {
-            authorizationHeader = oHeader;
+            _authorizationHeader = oHeader;
         } else {
             throw new Error("Invalid header type");
         }
     }
 
     DataRepository.prototype._getAuthorizationHeader = function () {
-        return authorizationHeader;
+        return _authorizationHeader;
     }
 
     DataRepository.prototype._updateModel = function (sMethod, oData, sPath) {
-        const current = this.getProperty(sPath) || {};
+        let sRootPath = sPath;
+        if ((sMethod === "POST" || sMethod === "DELETE") && /\d+$/.test(sPath)) {
+            // Remove the id from the end of the path to get the collection path
+            sRootPath = sPath.replace(/\/[^/]+$/, "");
+        }
+        const current = this.getProperty(sRootPath) || {};
         let updated = current;
 
         // Extract entity ID (assuming all entities have 'id')
@@ -155,14 +196,23 @@ sap.ui.define(["sap/ui/model/json/JSONModel", "sap/base/Log", "./DataRepositoryH
                 break;
 
             case "DELETE":
-                if (sId && current[sId]) {
-                    const { [sId]: _, ...rest } = current;
+                const idMatch = sPath.match(/([^/]+)$/);
+                const deleteId = idMatch ? idMatch[1] : null;
+                if (deleteId && current[deleteId]) {
+                    const { [deleteId]: _, ...rest } = current;
                     updated = rest;
                 }
                 break;
         }
-
-        this.setProperty(sPath, updated);
+        if (this.getProperty(sPath) == undefined) {
+            var sPaths = sPath.split("/"),
+                currentPath = "";
+            sPaths.map((path) => {
+                currentPath += path + "/";
+                this.setProperty(currentPath, {});
+            });
+        }
+        this.setProperty(sRootPath, updated);
     };
     return DataRepository;
 
