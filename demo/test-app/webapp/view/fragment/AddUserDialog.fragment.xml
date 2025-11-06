@@ -1,0 +1,25 @@
+<core:FragmentDefinition xmlns:core="sap.ui.core" xmlns="sap.m">
+    <Dialog id="addUserDialog" title="Add New User" stretch="{device>/system/phone}">
+        <content>
+            <VBox id="addUserVBox" class="sapUiSmallMargin">
+                <Label id="nameLabel" text="Name" labelFor="nameInput"/>
+                <Input id="nameInput" placeholder="Enter name" value="{newUser>/name}"/>
+                <Label id="emailLabel" text="Email" labelFor="emailInput"/>
+                <Input id="emailInput" placeholder="Enter email" value="{newUser>/email}"/> 
+                <Label id="genderLabel" text="Gender" labelFor="genderInput"/>
+                <Select id="genderInput" selectedKey="{newUser>/gender}">
+                    <items>
+                        <core:Item id="maleItem" key="male" text="Male"/>
+                        <core:Item id="femaleItem" key="female" text="Female"/>
+                    </items>
+                </Select>
+            </VBox> 
+        </content>
+        <beginButton>
+            <Button id="addUserButton" text="Add" press=".onAddUserConfirm"/>
+        </beginButton>
+        <endButton>
+            <Button id="cancelButton" text="Cancel" press=".onAddUserCancel"/>
+        </endButton>
+    </Dialog>
+</core:FragmentDefinition>

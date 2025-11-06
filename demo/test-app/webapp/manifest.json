@@ -34,6 +34,9 @@
   },
   "sap.ui5": {
     "flexEnabled": true,
+    "config": {
+			"sapFiori2Adaptation": true
+		},
     "dependencies": {
       "minUI5Version": "1.141.3",
       "libs": {
@@ -83,7 +86,7 @@
       },
       "routes": [
         {
-          "name": "RouteDemo",
+          "name": "List",
           "pattern": ":?query:",
           "target": [
             "TargetDemo"

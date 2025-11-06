@@ -2,28 +2,35 @@
     xmlns:mvc="sap.ui.core.mvc"
     xmlns="sap.m">
     <Page id="page" title="{i18n>title}">
-        <Table items="{/users}" inset="false" width="100%">
+        <Table id="usersTable" items="{/users}" inset="false" width="100%">
+            <headerToolbar>
+                <Toolbar id="tableToolbar">
+                    <Title text="{i18n>tableTitle}" id="tableTitle"/>
+                    <ToolbarSpacer id="tableToolbarSpacer"/>
+                    <Button text="{i18n>addButton}" icon="sap-icon://add" press=".addUser" id="addButton"/>
+                </Toolbar>
+            </headerToolbar>
             <columns>
-                <Column>
-                    <Text text="ID"/>
+                <Column id="idColumn">
+                    <Text id="idHeaderText" text="ID"/>
                 </Column>
-                <Column>
-                    <Text text="Name"/>
+                <Column id="nameColumn">
+                    <Text id="nameHeaderText" text="Name"/>
                 </Column>
-                <Column>
-                    <Text text="Email"/>
+                <Column id="emailColumn">
+                    <Text id="emailHeaderText" text="Email"/>
                 </Column>
-                <Column>
-                    <Text text="Gender"></Text>                
+                <Column id="genderColumn">
+                    <Text id="genderHeaderText" text="Gender"></Text>                
                 </Column>
             </columns>
             <items>
-                <ColumnListItem press=".onItemPress" type="Navigation">
+                <ColumnListItem id="userListItem" press=".onItemPress" type="Navigation">
                     <cells>
-                        <Text text="{id}"/>
-                        <Text text="{name}"/>
-                        <Text text="{email}"/>
-                        <Text text="{gender}"/>
+                        <Text id="idText" text="{id}"/>
+                        <Text id="nameText" text="{name}"/>
+                        <Text id="emailText" text="{email}"/>
+                        <Text id="genderText" text="{gender}"/>
                     </cells>
                 </ColumnListItem>
             </items>

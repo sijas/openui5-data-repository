@@ -1,12 +1,55 @@
 <mvc:View controllerName="in.sijas.testapp.controller.Detail"
     xmlns:mvc="sap.ui.core.mvc"
-    xmlns="sap.m">
-    <Page id="page2" title="{i18n>title}">
-        <VBox>
-            <Text text="{id}"/>
-            <Text text="{name}"/>
-            <Text text="{email}"/>
-            <Text text="{gender}"/>
-        </VBox>
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:form="sap.ui.layout.form">
+    <Page id="userDetailPage" title="{i18n>title}" navButtonPress=".onNavBack" showNavButton="true" >
+        <form:Form id="userDetailForm" editable="false">
+            <form:toolbar>
+                <Toolbar id="detailToolbar">
+                    <Title id="detailFormTitle" text="{i18n>detailFormTitle}" level="H2"/>
+                    <ToolbarSpacer id="detailToolbarSpacer"/>
+                    <Button id="deleteButton" text="{i18n>deleteButton}" type="Negative" press="onDeletePress" visible="{=${detail>/editEnabled} === false}"/>
+                    <Button id="editButton" text="{i18n>editButton}" type="Emphasized" press="onEditPress" visible="{=${detail>/editEnabled} === false}"/>
+                    <Button id="saveButton" text="{i18n>saveButton}" icon="sap-icon://save" type="Emphasized" press="onSavePress" visible="{=${detail>/editEnabled} === true}"/>
+                </Toolbar>
+            </form:toolbar>
+            <form:layout>
+                <form:ResponsiveGridLayout id="detailFormLayout" labelSpanL="3" labelSpanM="3" labelSpanS="12"
+                    emptySpanL="4" emptySpanM="4" emptySpanS="0"
+                    columnsL="2" columnsM="2" singleContainerFullSize="false"/>
+            </form:layout>
+            <form:formContainers>
+                <form:FormContainer id="detailFormContainer">
+                    <form:formElements>
+                        <form:FormElement id="idFormElement" label="ID">
+                            <form:fields>
+                                <Input id="detailIdInput" value="{id}" editable="false"/>
+                            </form:fields>
+                        </form:FormElement>
+                        <form:FormElement id="nameFormElement" label="Name">
+                            <form:fields>
+                                <Input id="detailNameInput" value="{name}" editable="{detail>/editEnabled}"/>
+                            </form:fields>
+                        </form:FormElement>
+                        <form:FormElement id="emailFormElement" label="Email">
+                            <form:fields>
+                                <Input id="detailEmailInput" value="{email}" editable="{detail>/editEnabled}"/>
+                            </form:fields>
+                        </form:FormElement>
+                        <form:FormElement id="genderFormElement" label="Gender">
+                            <form:fields>
+                                <Select id="genderInput" selectedKey="{gender}" editable="{detail>/editEnabled}">
+                                    <items>
+                                        <core:Item id="maleItem" key="male" text="Male"/>
+                                        <core:Item id="femaleItem" key="female" text="Female"/>
+                                    </items>
+                                </Select>
+                            </form:fields>
+                        </form:FormElement>
+                    </form:formElements>
+                </form:FormContainer>
+            </form:formContainers>
+        </form:Form>
     </Page>
 </mvc:View>
