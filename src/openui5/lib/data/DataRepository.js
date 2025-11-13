@@ -68,10 +68,6 @@ sap.ui.define([
             return JSONModel.prototype.bindList.apply(this, arguments);
         },
         bindProperty: function (sPath, oContext, mParameters) {
-            // if (!this._loadedPaths.has(sPath) && !sPath.includes("/")) {
-            //     this._loadedPaths.add(sPath);
-            //     this.read(sPath).catch((err) => Log.error("Auto-read failed", err));
-            // }
             return JSONModel.prototype.bindProperty.apply(this, arguments);
         }
     });
