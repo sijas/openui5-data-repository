@@ -1,4 +1,4 @@
-sap.ui.define(["sap/ui/core/library"], function (coreLibrary) {
+sap.ui.define(["sap/ui/core/Lib", "sap/ui/core/library"], function (Library, coreLibrary) {
   "use strict";
   /**
    * UI5 Data Repository Library
@@ -7,8 +7,9 @@ sap.ui.define(["sap/ui/core/library"], function (coreLibrary) {
    * @name openui5.lib.data
    * @version 1.0.0
    */
-  return sap.ui.getCore().initLibrary({
+  return Library.init({
     name: "openui5.lib.data",
+    apiVersion: 2,
     dependencies: ["sap.ui.core"],
     types: [],
     controls: [

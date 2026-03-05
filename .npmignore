@@ -1,0 +1,48 @@
+# Demo and test files
+demo/
+*.md.backup
+
+# Development files
+.vscode/
+.idea/
+*.iml
+.DS_Store
+
+# Build artifacts
+dist/
+.scp/
+mta_archives/
+mta-*/
+archive.zip
+.*_mta_build_tmp
+
+# Git files
+.git/
+.github/
+.gitignore
+.gitattributes
+
+# Development configuration
+ui5.yaml
+tsconfig.json
+Makefile*.mta
+
+# Dependencies
+node_modules/
+
+# Environment files
+.env
+.env.*
+
+# Logs
+*.log
+npm-debug.log*
+
+# Test files
+test/
+coverage/
+.nyc_output/
+
+# Documentation source (keep compiled README.md)
+docs/
+RECREATE_UI5_REST_LIBRARY_PROMPT.md

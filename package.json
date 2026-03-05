@@ -1,19 +1,45 @@
 {
-  "name": "openui5-data-respository",
-  "version": "1.0.0",
-  "main": "index.js",
-  "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
+  "name": "openui5-data-repository",
+  "version": "1.1.2",
   "description": "A JSONModel-based data repository abstraction for RESTful UI5 apps",
+  "main": "src/openui5/lib/data/library.js",
+  "files": [
+    "src/openui5/lib/data/",
+    "ui5.yaml",
+    "LICENSE",
+    "README.md"
+  ],
+  "ui5": {
+    "type": "library",
+    "paths": {
+      "openui5/lib/data": "src/openui5/lib/data"
+    }
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "ui5 build --all",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "openui5",
+    "sapui5",
+    "ui5-library",
+    "data-repository",
+    "rest",
+    "crud",
+    "jsonmodel"
+  ],
+  "author": "Mohammed Sijas",
+  "license": "ISC",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sijas/openui5-data-repository.git"
+  },
+  "bugs": {
+    "url": "https://github.com/sijas/openui5-data-repository/issues"
+  },
+  "homepage": "https://github.com/sijas/openui5-data-repository#readme",
   "devDependencies": {
-    "@openui5/ts-types": "^1.142.0",
-    "@ui5/cli": "^4.0.32",
-    "@ui5/ts-interface-generator": "^0.10.4",
-    "ts-node": "^10.9.2",
-    "typescript": "^5.9.3"
+    "@ui5/cli": "^4.0.32"
   }
 }

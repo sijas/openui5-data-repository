@@ -19,7 +19,7 @@ sap.ui.define([
 
             // set the device model
             this.setModel(models.createDeviceModel(), "device");
-            this.getModel().setAuthorizationHeader(new DataRepositoryHeader({key : "Authorization", value : "Bearer 21a8efa8b9ec19ae7042981cd2ec416b2e3a173691ac6ce8e47d068a99719500"}));
+            this.getModel().setAuthorizationHeader(new DataRepositoryHeader({key : "Authorization", value : "<token>"}));
             // enable routing
             this.getRouter().initialize();
         }
